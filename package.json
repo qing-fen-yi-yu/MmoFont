@@ -14,13 +14,10 @@
   },
   "dependencies": {
     "axios": "^1.22.0",
-<<<<<<< HEAD
-=======
-    "cors": "^2.8.6",
->>>>>>> 68396d1 (请求配置工具类)
     "echarts": "^6.1.0",
     "element-plus": "^2.14.9",
-    "vue": "^3.5.42"
+    "vue": "^3.5.42",
+    "vue-router": "^5.6.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

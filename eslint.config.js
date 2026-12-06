@@ -9,6 +9,11 @@ export default defineConfig([
   {
     name: 'app/files-to-lint',
     files: ['**/*.{vue,js,mjs,jsx}'],
+    rules: {
+      'vue/multi-word-component-names': ['error', {
+        ignores: ['index'] // 允许 'index' 作为组件名
+      }]
+    }
   },
 
   globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
