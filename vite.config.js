@@ -25,4 +25,11 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  css: {
+    scss: {
+      additionalData: `
+        @user "@/styles/motion.scss" as *;
+      `
+    }
+  }
 })

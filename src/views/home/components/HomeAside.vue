@@ -1,23 +1,20 @@
 <script setup>
 import { useRoute } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { Location } from '@element-plus/icons-vue'
-const props = defineProps({
-  collapse: {
-    type: Boolean,
-    default: false
-  }
-})
+import { useAsideStatusStore } from '@/stores/asideStatus'
 
 const route = useRoute()
+const { collapse } = storeToRefs(useAsideStatusStore())
 </script>
 
 <template>
   <div class="aside">
     <el-menu
-      :default-active="route.path" 
+      :default-active="route.path"
       class="el-menu-vertical-demo"
-      :collapse="props.collapse" 
-      :collapse-transition="false" 
+      :collapse="collapse"
+      :collapse-transition="true"
       router
     >
       <el-sub-menu index="1">
@@ -33,12 +30,6 @@ const route = useRoute()
 </template>
 
 <style scoped>
-.aside {
-  height: 100vh; 
-  border-right: none;
-}
-
-.el-menu-vertical-demo {
-  border-right: none;
-}
+.aside { height: 100vh; border-right: none; }
+.el-menu-vertical-demo { border-right: none; }
 </style>

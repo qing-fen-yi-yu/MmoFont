@@ -1,0 +1,23 @@
+$collapse-duration: 0.5s;
+$collapse-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+// 宽度折叠（侧边栏、抽屉、面板）
+@mixin collapse-width($duration: $collapse-duration, $easing: $collapse-easing) {
+  transition: width $duration $easing;
+  will-change: width;
+  overflow-x: hidden;
+}
+
+// 高度折叠
+@mixin collapse-height($duration: $collapse-duration, $easing: $collapse-easing) {
+  transition: max-height $duration $easing;
+  will-change: max-height;
+  overflow: hidden;
+}
+
+// 透明度过渡
+@mixin collapse-fade($duration: $collapse-duration, $easing: $collapse-easing) {
+  transition: opacity $duration $easing;
+}
+$gf-collapse-duration: 0.5s;
+$gf-collapse-easing: cubic-bezier(0.4, 0, 0.2, 1);
