@@ -1,6 +1,9 @@
 <script setup></script>
+
 <template>
-    <h1>body</h1>
+  <router-view v-slot="{ Component }">
+    <transition name="fade" mode="out-in">
+      <component :is="Component" />
+    </transition>
+  </router-view>
 </template>
-<style scoped>
-</style>
