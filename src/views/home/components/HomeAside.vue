@@ -1,12 +1,12 @@
 <script setup>
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { Location } from '@element-plus/icons-vue'
 import { useAsideStatusStore } from '@/stores/asideStatus'
-
+import { getRoleMenu } from '@/apis/HomeAside'
 const route = useRoute()
 const { collapse } = storeToRefs(useAsideStatusStore())
-</script>
+
+const menu = ref(getRoleMenu());</script>
 
 <template>
   <div class="aside">
@@ -17,19 +17,17 @@ const { collapse } = storeToRefs(useAsideStatusStore())
       :collapse-transition="true"
       router
     >
-      <el-sub-menu index="1">
-        <template #title>
-          <el-icon><Location /></el-icon>
-          <span>导航1</span>
-        </template>
-        <el-menu-item index="/sub1">子选项1</el-menu-item>
-        <el-menu-item index="/sub2">子选项2</el-menu-item>
-      </el-sub-menu>
-    </el-menu>
+    <el-sub-menu v-for="itemMenu in menu" key="itemMenu">
+        <el-menu-item-group v-if="condition">
+        </el-menu-item-group>
+    </el-sub-menu>
+  </el-menu>
   </div>
 </template>
 
 <style scoped>
 .aside { height: 100vh; border-right: none; }
-.el-menu-vertical-demo { border-right: none; }
+vertical-demo {
+  border-right: none;
+}
 </style>
