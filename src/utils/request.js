@@ -25,13 +25,6 @@ const UNAUTHORIZED_CODE = 401
 
 let refreshPromise = null
 
-// ---------------------------------------------------------------------------
-// JSON parsing that keeps int64 values lossless
-// ---------------------------------------------------------------------------
-// 后端雪花 ID 是 int64（例如 2130169728168177664），直接 JSON.parse 会因
-// Number.MAX_SAFE_INTEGER 而丢失精度。这里在解析前把字符串以外的 16 位以上
-// 整数加上双引号，让它们以字符串形式保留原始值。
-
 function protectBigInts(text) {
   let result = ''
   let index = 0
@@ -144,15 +137,24 @@ function setHeader(config, name, value) {
 
 instance.interceptors.request.use(
   (config) => {
+    // 每个请求发出前都重新读取 localStorage 中的最新令牌：
+    //   authorization -> access token
+    //   refresh       -> refresh token
     const token = getAccessToken()
+    const refreshToken = getRefreshToken()
+
     if (token) {
       setHeader(config, AUTHORIZATION_HEADER, token)
+    } else if (!config.skipAuth) {
+      // 非公开接口没有令牌时不发出请求，直接回到登录页
+      redirectToLogin()
+      return Promise.reject(new Error('登录已过期，请重新登录'))
     }
-    // logout and explicit refresh calls need the second token as a header
-    if (config.sendRefresh) {
-      const refreshToken = getRefreshToken()
-      if (refreshToken) setHeader(config, REFRESH_HEADER, refreshToken)
+
+    if (refreshToken) {
+      setHeader(config, REFRESH_HEADER, refreshToken)
     }
+
     return config
   },
   (error) => Promise.reject(error)

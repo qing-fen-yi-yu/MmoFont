@@ -12,7 +12,8 @@ import {
 } from '@/utils/format'
 
 const activeTab = ref('records')
-const context = reactive({ service: '', instanceId: '', instanceConfig: '' })
+// instanceId 与 instanceConfig 在后端是同一个值（ip:port），统一用 instanceConfig
+const context = reactive({ service: '', instanceConfig: '' })
 
 // --- execution records ------------------------------------------------------
 
@@ -120,30 +121,29 @@ async function lookupTask() {
   }
 }
 
-function ensureContext(requireInstance = true) {
+function ensureContext() {
   if (!context.service.trim()) {
     ElMessage.warning('请先填写服务名称')
-    return false
-  }
-  if (requireInstance && !context.instanceId.trim()) {
-    ElMessage.warning('请先填写实例 ID')
     return false
   }
   return true
 }
 
 async function loadToolData() {
-  if (!ensureContext(toolTab.value !== 'recent')) return
+  if (!ensureContext()) return
   toolLoading.value = true
   try {
     if (toolTab.value === 'scheduled') {
       scheduledTasks.value =
-        (await taskApi.getScheduledTasks(context.service.trim(), context.instanceId.trim())) || []
+        (await taskApi.getScheduledTasks(
+          context.service.trim(),
+          context.instanceConfig.trim() || undefined
+        )) || []
     } else if (toolTab.value === 'waiting') {
       waitingTasks.value =
         (await taskApi.getWaitingTasks({
           service: context.service.trim(),
-          instanceId: context.instanceId.trim(),
+          instanceId: context.instanceConfig.trim() || undefined,
         })) || []
     } else {
       recentExecutions.value =
@@ -161,7 +161,7 @@ async function loadToolData() {
 
 async function runTask() {
   if (!taskDetail.value?.id) return
-  if (!ensureContext(true)) return
+  if (!ensureContext()) return
   try {
     await ElMessageBox.confirm(
       `确定立即执行任务「${taskDetail.value.taskName || taskDetail.value.id}」吗？`,
@@ -175,7 +175,7 @@ async function runTask() {
     const result =
       (await taskApi.runTask(taskDetail.value.id, {
         service: context.service.trim(),
-        instanceId: context.instanceId.trim(),
+        instanceId: context.instanceConfig.trim() || undefined,
       })) || []
     runResults.value = Array.isArray(result) ? result : [result]
     runResultVisible.value = true
@@ -186,7 +186,7 @@ async function runTask() {
 
 async function cancelTask() {
   if (!taskDetail.value?.id) return
-  if (!ensureContext(false)) return
+  if (!ensureContext()) return
   try {
     await ElMessageBox.confirm('确定取消该任务吗？', '取消任务', { type: 'warning' })
   } catch {
@@ -196,7 +196,7 @@ async function cancelTask() {
     await taskApi.cancelTask({
       taskId: String(taskDetail.value.id),
       service: context.service.trim(),
-      instanceConfig: context.instanceConfig.trim(),
+      instanceConfig: context.instanceConfig.trim() || undefined,
     })
     ElMessage.success('任务已取消')
   } catch (error) {
@@ -315,12 +315,11 @@ onMounted(loadExecutions)
     <section class="panel context-panel">
       <div class="context-label">
         <div class="panel-title">服务上下文</div>
-        <div class="panel-hint">执行、取消与调度查询都需要服务与实例信息</div>
+        <div class="panel-hint">执行、取消与调度查询需要服务名称，实例配置为可选项</div>
       </div>
       <div class="toolbar">
         <el-input v-model="context.service" placeholder="service，例如 order-service" style="width: 210px" />
-        <el-input v-model="context.instanceId" placeholder="instanceId" style="width: 180px" />
-        <el-input v-model="context.instanceConfig" placeholder="instanceConfig（ip:port，可选）" style="width: 230px" />
+        <el-input v-model="context.instanceConfig" placeholder="instanceConfig（实例 ip:port，可选）" style="width: 260px" />
       </div>
     </section>
 

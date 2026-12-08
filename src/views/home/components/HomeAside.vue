@@ -16,8 +16,8 @@ const { collapse } = storeToRefs(useAsideStatusStore())
     <div class="brand" :class="{ collapsed: collapse }">
       <div class="brand-mark">枫</div>
       <div v-show="!collapse" class="brand-text">
-        <div class="brand-name">枫落监控</div>
-        <div class="brand-caption">Fengluo Monitor</div>
+        <div class="brand-name">枫落知秋</div>
+        <div class="brand-caption">Maple Mo</div>
       </div>
     </div>
 

@@ -16,12 +16,12 @@ export const login = (payload) => http.post('/user/login', payload, { skipAuth: 
 /** 注册 */
 export const register = (payload) => http.post('/user/register', payload, { skipAuth: true })
 
-/** 手动刷新令牌 */
+/** 手动刷新令牌（authorization / refresh 请求头由拦截器统一附加） */
 export const refreshToken = (refreshTokenValue) =>
-  http.post('/user/refresh', { refreshToken: refreshTokenValue }, { skipAuth: true, sendRefresh: true })
+  http.post('/user/refresh', { refreshToken: refreshTokenValue }, { skipAuth: true })
 
 /** 退出登录，网关要求 authorization + refresh 两个请求头 */
-export const logout = () => http.post('/user/logout', undefined, { sendRefresh: true })
+export const logout = () => http.post('/user/logout')
 
 /** 获取当前登录用户 Id */
 export const getCurrentUserId = () => http.get('/user/me')

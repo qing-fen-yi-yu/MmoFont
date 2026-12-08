@@ -1,8 +1,5 @@
 import { http } from '@/utils/request'
 
-/** 获取当前用户菜单（树） */
-export const getMyMenus = () => http.get('/menu/get/byRole')
-
 /** 获取当前用户菜单（树，明细） */
 export const getMyMenusDetail = () => http.get('/menu/get/menu/byRole')
 
